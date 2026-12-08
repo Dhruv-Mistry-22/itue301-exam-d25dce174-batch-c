@@ -10,12 +10,14 @@ const router = express.Router();
 router.get('/', asyncHandler(async (req, res) => {
   const Hub = mongoose.model('Hub');
   let hubs = hubCache.get();
+  const cacheStatus = hubs === undefined ? 'MISS' : 'HIT';
 
-  if (!hubs) {
+  if (cacheStatus === 'MISS') {
     hubs = await Hub.find().sort({ name: 1 }).lean();
     hubCache.set(hubs);
   }
 
+  res.set('X-Cache', cacheStatus);
   return res.json({ success: true, data: hubs });
 }));
 
