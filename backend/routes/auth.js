@@ -18,7 +18,11 @@ function publicCustomer(customer) {
 
 router.post('/register', asyncHandler(async (req, res) => {
   const Customer = mongoose.model('Customer');
-  const { name, email, password, phone } = req.body;
+  const { name, email, password, phone } = req.body || {};
+  if (!name || !email || !password) {
+    return res.status(400).json({ success: false, message: 'name, email, and password are required.' });
+  }
+
   const passwordHash = await bcrypt.hash(password, 10);
   const customer = await Customer.create({
     name,
@@ -37,7 +41,11 @@ router.post('/register', asyncHandler(async (req, res) => {
 
 router.post('/login', asyncHandler(async (req, res) => {
   const Customer = mongoose.model('Customer');
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
+  if (!email || !password) {
+    return res.status(400).json({ success: false, message: 'email and password are required.' });
+  }
+
   const customer = await Customer.findOne({ email }).select('+password');
   const passwordMatches = customer && await bcrypt.compare(password || '', customer.password);
 

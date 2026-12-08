@@ -1,5 +1,5 @@
 function validateParcel(req, res, next) {
-  const { originHubId, destinationCity, weightKg, serviceType } = req.body;
+  const { originHubId, destinationCity, weightKg, serviceType } = req.body || {};
 
   if (typeof originHubId !== 'string' || !originHubId.trim()) {
     return res.status(400).json({ success: false, message: 'originHubId is required.' });

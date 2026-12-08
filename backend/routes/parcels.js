@@ -77,12 +77,12 @@ router.patch('/:id/status', authGuard, authorize('agent'), asyncHandler(async (r
   }
 
   const currentIndex = FLOW.indexOf(parcel.status);
-  const requestedIndex = FLOW.indexOf(req.body.status);
+  const requestedIndex = FLOW.indexOf((req.body || {}).status);
   if (currentIndex < 0 || requestedIndex !== currentIndex + 1) {
     return res.status(400).json({ success: false, message: 'Parcel status must move forward by one step.' });
   }
 
-  parcel.status = req.body.status;
+  parcel.status = (req.body || {}).status;
   await parcel.save();
   return res.json({ success: true, data: parcel });
 }));
