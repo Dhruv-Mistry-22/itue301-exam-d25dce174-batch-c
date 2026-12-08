@@ -19,7 +19,8 @@ const parcelSchema = new mongoose.Schema({
   destinationCity: {
     type: String,
     required: true,
-    trim: true
+    trim: true,
+    maxlength: 100
   },
   weightKg: {
     type: Number,

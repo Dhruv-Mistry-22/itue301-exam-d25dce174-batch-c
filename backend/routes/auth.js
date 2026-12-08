@@ -19,16 +19,22 @@ function publicCustomer(customer) {
 router.post('/register', asyncHandler(async (req, res) => {
   const Customer = mongoose.model('Customer');
   const { name, email, password, phone } = req.body || {};
-  if (!name || !email || !password) {
-    return res.status(400).json({ success: false, message: 'name, email, and password are required.' });
+  const validEmail = typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  if (typeof name !== 'string' || !name.trim()
+    || !validEmail
+    || typeof password !== 'string' || password.length < 6) {
+    return res.status(400).json({
+      success: false,
+      message: 'A name, valid email, and password of at least 6 characters are required.'
+    });
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
   const customer = await Customer.create({
-    name,
-    email,
+    name: name.trim(),
+    email: email.trim().toLowerCase(),
     password: passwordHash,
-    phone,
+    phone: typeof phone === 'string' ? phone.trim() : undefined,
     role: 'customer'
   });
 
@@ -42,11 +48,11 @@ router.post('/register', asyncHandler(async (req, res) => {
 router.post('/login', asyncHandler(async (req, res) => {
   const Customer = mongoose.model('Customer');
   const { email, password } = req.body || {};
-  if (!email || !password) {
+  if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
     return res.status(400).json({ success: false, message: 'email and password are required.' });
   }
 
-  const customer = await Customer.findOne({ email }).select('+password');
+  const customer = await Customer.findOne({ email: email.trim().toLowerCase() }).select('+password');
   const passwordMatches = customer && await bcrypt.compare(password || '', customer.password);
 
   if (!passwordMatches) {

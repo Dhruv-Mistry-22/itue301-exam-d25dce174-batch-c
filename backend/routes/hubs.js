@@ -3,12 +3,19 @@ const mongoose = require('mongoose');
 const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
 const asyncHandler = require('../utils/asyncHandler');
+const hubCache = require('../utils/hubCache');
 
 const router = express.Router();
 
 router.get('/', asyncHandler(async (req, res) => {
   const Hub = mongoose.model('Hub');
-  const hubs = await Hub.find().sort({ name: 1 });
+  let hubs = hubCache.get();
+
+  if (!hubs) {
+    hubs = await Hub.find().sort({ name: 1 }).lean();
+    hubCache.set(hubs);
+  }
+
   return res.json({ success: true, data: hubs });
 }));
 
@@ -22,6 +29,7 @@ router.patch('/:id', authGuard, authorize('agent'), asyncHandler(async (req, res
 
   hub.isOperational = !hub.isOperational;
   await hub.save();
+  hubCache.invalidate();
   return res.json({ success: true, data: hub });
 }));
 

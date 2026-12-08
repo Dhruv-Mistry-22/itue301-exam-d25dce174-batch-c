@@ -13,6 +13,10 @@ function validateParcel(req, res, next) {
     return res.status(400).json({ success: false, message: 'weightKg must be a number.' });
   }
 
+  if (weightKg < 0.1 || weightKg > 30) {
+    return res.status(400).json({ success: false, message: 'weightKg must be between 0.1 and 30.' });
+  }
+
   if (!['standard', 'express'].includes(serviceType)) {
     return res.status(400).json({ success: false, message: 'serviceType must be standard or express.' });
   }

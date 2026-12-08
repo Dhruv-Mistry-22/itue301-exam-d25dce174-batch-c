@@ -83,6 +83,8 @@ h1, h2 { font-family: Manrope, sans-serif; }
 .page-message { margin: 0 0 18px; }
 .parcel-list { display: grid; gap: 16px; }
 .parcel-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.parcel-filter { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; color: #37485e; font-size: .9rem; font-weight: 600; }
+.parcel-filter select { min-height: 40px; padding: 8px 12px; color: #17283e; background: white; border: 1px solid #dce4ec; border-radius: 9px; }
 
 @media (max-width: 760px) {
   .site-header { padding: 0 18px; }

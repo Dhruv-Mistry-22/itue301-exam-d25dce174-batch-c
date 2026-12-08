@@ -4,6 +4,8 @@ const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
 const validateParcel = require('../middleware/validateParcel');
 const asyncHandler = require('../utils/asyncHandler');
+const calculateCharge = require('../utils/parcelPricing');
+const parcelEvents = require('../utils/parcelEvents');
 
 const router = express.Router();
 const FLOW = ['booked', 'in-transit', 'out-for-delivery', 'delivered'];
@@ -23,8 +25,7 @@ router.post('/', authGuard, authorize('customer'), validateParcel, asyncHandler(
     return res.status(401).json({ success: false, message: 'Customer account no longer exists.' });
   }
 
-  const baseCharge = 50 + 20 * req.body.weightKg;
-  const charge = Math.round(req.body.serviceType === 'express' ? baseCharge * 1.5 : baseCharge);
+  const charge = calculateCharge(req.body.weightKg, req.body.serviceType);
   const trackingId = `SP${Date.now()}${Math.floor(1000 + Math.random() * 9000)}`;
   const parcel = await Parcel.create({
     trackingId,
@@ -34,6 +35,11 @@ router.post('/', authGuard, authorize('customer'), validateParcel, asyncHandler(
     weightKg: req.body.weightKg,
     serviceType: req.body.serviceType,
     charge
+  });
+
+  parcelEvents.emit('parcelBooked', {
+    trackingId: parcel.trackingId,
+    customerEmail: customer.email
   });
 
   return res.status(201).json({ success: true, data: parcel });

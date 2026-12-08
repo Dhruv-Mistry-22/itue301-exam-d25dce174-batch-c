@@ -11,6 +11,10 @@ function MyParcelsPage() {
   const [error, setError] = useState('');
   const [actionParcelId, setActionParcelId] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+  const [statusFilter, setStatusFilter] = useState('all');
+  const filteredParcels = statusFilter === 'all'
+    ? parcels
+    : parcels.filter((parcel) => parcel.status === statusFilter);
 
   useEffect(() => {
     let active = true;
@@ -81,23 +85,44 @@ function MyParcelsPage() {
           <Link className="button button-primary" to="/book">Book a parcel</Link>
         </section>
       ) : (
-        <section className="parcel-list" aria-label="Your parcels">
-          {parcels.map((parcel) => (
-            <ParcelCard
-              key={parcel._id}
-              id={parcel._id}
-              trackingId={parcel.trackingId}
-              destinationCity={parcel.destinationCity}
-              weightKg={parcel.weightKg}
-              serviceType={parcel.serviceType}
-              status={parcel.status}
-              charge={parcel.charge}
-              originHub={parcel.originHubId}
-              onCancel={cancelParcel}
-              actionBusy={actionParcelId === parcel._id}
-            />
-          ))}
-        </section>
+        <>
+          <div className="parcel-filter">
+            <label htmlFor="parcel-status">Filter by status</label>
+            <select
+              id="parcel-status"
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+            >
+              <option value="all">All parcels</option>
+              <option value="booked">Booked</option>
+              <option value="in-transit">In transit</option>
+              <option value="out-for-delivery">Out for delivery</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+          {filteredParcels.length === 0 ? (
+            <section className="panel empty-state"><p className="muted">No parcels match this status.</p></section>
+          ) : (
+            <section className="parcel-list" aria-label="Your parcels">
+              {filteredParcels.map((parcel) => (
+                <ParcelCard
+                  key={parcel._id}
+                  id={parcel._id}
+                  trackingId={parcel.trackingId}
+                  destinationCity={parcel.destinationCity}
+                  weightKg={parcel.weightKg}
+                  serviceType={parcel.serviceType}
+                  status={parcel.status}
+                  charge={parcel.charge}
+                  originHub={parcel.originHubId}
+                  onCancel={cancelParcel}
+                  actionBusy={actionParcelId === parcel._id}
+                />
+              ))}
+            </section>
+          )}
+        </>
       )}
     </main>
   );

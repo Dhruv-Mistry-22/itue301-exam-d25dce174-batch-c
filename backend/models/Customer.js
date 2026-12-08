@@ -11,7 +11,8 @@ const customerSchema = new mongoose.Schema({
     required: true,
     unique: true,
     lowercase: true,
-    trim: true
+    trim: true,
+    match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Email address must be valid.']
   },
   password: {
     type: String,
