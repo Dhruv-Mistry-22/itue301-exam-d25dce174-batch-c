@@ -2,6 +2,13 @@
 
 SwiftParcel is a React/Vite client and Express/Mongoose API for customer parcel bookings and agent shipment processing. MongoDB stores customers, hubs, and parcels; passwords are hashed with bcrypt and protected API routes use JWT bearer tokens.
 
+## Final report
+
+- [Editable report with screenshot placeholders](./report/SwiftParcel_Final_Report.docx)
+- [PDF report](./report/SwiftParcel_Final_Report.pdf)
+
+The screenshot panels are intentionally blank and ready for the submission screenshots.
+
 ## Requirements
 
 - Node.js 18.18 or later and npm
