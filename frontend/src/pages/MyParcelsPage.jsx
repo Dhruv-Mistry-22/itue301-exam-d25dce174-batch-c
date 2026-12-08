@@ -1,14 +1,104 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { apiRequest } from '../api.js';
+import ParcelCard from '../components/ParcelCard.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+
 function MyParcelsPage() {
+  const { token } = useAuth();
+  const [parcels, setParcels] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [actionParcelId, setActionParcelId] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadParcels() {
+      setLoading(true);
+      setError('');
+      try {
+        const customerParcels = await apiRequest('/api/v1/parcels/my', { token });
+        if (active) {
+          setParcels(customerParcels);
+        }
+      } catch (requestError) {
+        if (active) {
+          setError(requestError.message);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadParcels();
+    return () => {
+      active = false;
+    };
+  }, [token, reloadKey]);
+
+  async function cancelParcel(parcelId) {
+    if (!window.confirm('Cancel this parcel?')) {
+      return;
+    }
+
+    setActionParcelId(parcelId);
+    setError('');
+    try {
+      await apiRequest(`/api/v1/parcels/${parcelId}/cancel`, {
+        method: 'PATCH',
+        token
+      });
+      setParcels((current) => current.map((parcel) => (
+        parcel._id === parcelId ? { ...parcel, status: 'cancelled' } : parcel
+      )));
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setActionParcelId('');
+    }
+  }
+
   return (
     <main className="page">
       <div className="page-heading">
         <div><p className="eyebrow">YOUR SHIPMENTS</p><h1>My parcels</h1></div>
+        <button className="button button-outline" onClick={() => setReloadKey((key) => key + 1)} disabled={loading}>
+          Refresh
+        </button>
       </div>
-      <section className="panel empty-state">
-        <span className="empty-icon">↗</span>
-        <h2>Your parcel updates will appear here</h2>
-        <p className="muted">Once a parcel is booked, you can follow its journey from this page.</p>
-      </section>
+      {error && <p className="error-message page-message" role="alert">{error}</p>}
+      {loading ? (
+        <section className="panel empty-state"><p className="muted">Loading your parcels...</p></section>
+      ) : parcels.length === 0 ? (
+        <section className="panel empty-state">
+          <span className="empty-icon">↗</span>
+          <h2>No parcels yet</h2>
+          <p className="muted">Book a parcel to start tracking its journey.</p>
+          <Link className="button button-primary" to="/book">Book a parcel</Link>
+        </section>
+      ) : (
+        <section className="parcel-list" aria-label="Your parcels">
+          {parcels.map((parcel) => (
+            <ParcelCard
+              key={parcel._id}
+              id={parcel._id}
+              trackingId={parcel.trackingId}
+              destinationCity={parcel.destinationCity}
+              weightKg={parcel.weightKg}
+              serviceType={parcel.serviceType}
+              status={parcel.status}
+              charge={parcel.charge}
+              originHub={parcel.originHubId}
+              onCancel={cancelParcel}
+              actionBusy={actionParcelId === parcel._id}
+            />
+          ))}
+        </section>
+      )}
     </main>
   );
 }

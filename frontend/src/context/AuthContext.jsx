@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo, useState } from 'react';
+import { apiRequest } from '../api.js';
 
 const AuthContext = createContext(null);
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 function readSession() {
   try {
@@ -26,28 +26,18 @@ export function AuthProvider({ children }) {
   }
 
   async function login(email, password) {
-    const response = await fetch(`${API_URL}/api/v1/auth/login`, {
+    const data = await apiRequest('/api/v1/auth/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
+      body: { email, password }
     });
-    const result = await response.json();
-    if (!response.ok) {
-      throw new Error(result.message || 'Unable to sign in.');
-    }
-    saveSession(result.data);
+    saveSession(data);
   }
 
   async function register(customer) {
-    const response = await fetch(`${API_URL}/api/v1/auth/register`, {
+    await apiRequest('/api/v1/auth/register', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(customer)
+      body: customer
     });
-    const result = await response.json();
-    if (!response.ok) {
-      throw new Error(result.message || 'Unable to create your account.');
-    }
     await login(customer.email, customer.password);
   }
 

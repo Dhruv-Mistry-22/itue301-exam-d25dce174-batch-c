@@ -78,6 +78,11 @@ h1, h2 { font-family: Manrope, sans-serif; }
 .parcel-details strong { font-size: .9rem; }
 .express-tag { padding: 3px 5px; color: #9c5d00; background: #fff0cc; border-radius: 4px; font-size: .62rem; font-style: normal; }
 .cancel-button { min-height: 36px; font-size: .82rem; }
+.success-message { margin: 0; padding: 12px 14px; color: #176b43; background: #eaf7ef; border: 1px solid #ccebd7; border-radius: 9px; font-size: .9rem; }
+.success-message a { font-weight: 700; text-decoration: underline; }
+.page-message { margin: 0 0 18px; }
+.parcel-list { display: grid; gap: 16px; }
+.parcel-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 @media (max-width: 760px) {
   .site-header { padding: 0 18px; }

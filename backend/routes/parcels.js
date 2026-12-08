@@ -47,6 +47,15 @@ router.get('/my', authGuard, authorize('customer'), asyncHandler(async (req, res
   return res.json({ success: true, data: parcels });
 }));
 
+router.get('/agent', authGuard, authorize('agent'), asyncHandler(async (req, res) => {
+  const Parcel = mongoose.model('Parcel');
+  const parcels = await Parcel.find()
+    .sort({ createdAt: -1 })
+    .populate('customerId', 'name email')
+    .populate('originHubId', 'name city');
+  return res.json({ success: true, data: parcels });
+}));
+
 router.patch('/:id/cancel', authGuard, authorize('customer'), asyncHandler(async (req, res) => {
   const Parcel = mongoose.model('Parcel');
   const parcel = await Parcel.findById(req.params.id);
