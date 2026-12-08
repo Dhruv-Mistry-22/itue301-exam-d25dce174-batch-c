@@ -86,9 +86,9 @@ h1, h2 { font-family: Manrope, sans-serif; }
 .parcel-filter { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; color: #37485e; font-size: .9rem; font-weight: 600; }
 .parcel-filter select { min-height: 40px; padding: 8px 12px; color: #17283e; background: white; border: 1px solid #dce4ec; border-radius: 9px; }
 
-@media (max-width: 760px) {
-  .site-header { padding: 0 18px; }
-  .site-header nav { gap: 12px; font-size: .8rem; }
+@media (max-width: 900px) {
+  .site-header { height: auto; min-height: 76px; flex-wrap: wrap; gap: 12px; padding: 12px 18px; }
+  .site-header nav { width: 100%; flex-wrap: wrap; justify-content: flex-start; gap: 12px; font-size: .8rem; }
   .auth-layout { grid-template-columns: 1fr; gap: 30px; margin-top: 36px; }
   .hero-copy h1 { font-size: 2.7rem; }
   .page-heading { align-items: start; flex-direction: column; }

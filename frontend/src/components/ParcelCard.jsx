@@ -48,8 +48,7 @@ function ParcelCard({
         <div>
           <span>Service</span>
           <strong>
-            {serviceType === 'express' && <em className="express-tag">EXPRESS</em>}
-            {serviceType === 'express' ? ' Express' : 'Standard'}
+            {serviceType === 'express' ? <em className="express-tag">EXPRESS</em> : 'Standard'}
           </strong>
         </div>
         <div><span>Charge</span><strong>₹{charge}</strong></div>
